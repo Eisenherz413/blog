@@ -1,0 +1,19 @@
+@baseUrl = http://localhost:8080
+
+### List users
+GET {{baseUrl}}/users
+
+### Create a user
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "first_name": "Ann2",
+  "last_name": "Lee2"
+}
+
+### Posts of one user
+GET {{baseUrl}}/users/1/posts
+
+### Check health
+GET {{baseUrl}}/v1/health
