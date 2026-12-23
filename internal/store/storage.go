@@ -3,6 +3,11 @@ package store
 import (
 	"context"
 	"database/sql"
+	"errors"
+)
+
+var (
+	ErrNotFound = errors.New("record not found")
 )
 
 type Storage struct {
@@ -10,7 +15,8 @@ type Storage struct {
 		Create(context.Context) error
 	}
 	Posts interface {
-		Create(context.Context) error
+		Create(ctx context.Context, p *Post) error
+		GetById(ctx context.Context, id int64) (*Post, error)
 	}
 }
 

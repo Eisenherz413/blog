@@ -31,7 +31,10 @@ func (app *application) serverMount() *http.ServeMux {
 	mux.HandleFunc("GET /v1/users", app.getUsersHandler)
 	mux.HandleFunc("GET /v1/health", app.healthCheckHandler)
 	mux.HandleFunc("POST /users", app.createUserHandler)
-	mux.HandleFunc("GET /users/{id}/posts", app.getPostsHandler)
+	mux.HandleFunc("GET /v1/posts/{postId}", app.getPostHandler)
+	mux.HandleFunc("POST /users/{id}/posts", app.createPostsHandler)
+	mux.HandleFunc("POST /v1/posts", app.createPostsHandler)
+
 	mux.HandleFunc("GET /", app.defaultRouteHandler)
 
 	return mux
@@ -84,9 +87,4 @@ func (a *application) createUserHandler(w http.ResponseWriter, r *http.Request) 
 	}
 
 	users = append(users, u)
-}
-
-func (a *application) getPostsHandler(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Hello from posts"))
-
 }
