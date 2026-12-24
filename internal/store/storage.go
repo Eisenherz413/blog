@@ -18,11 +18,16 @@ type Storage struct {
 		Create(ctx context.Context, p *Post) error
 		GetById(ctx context.Context, id int64) (*Post, error)
 	}
+	Comments interface {
+		Create(ctx context.Context, p *Comment) error
+		GetByPostId(ctx context.Context, id int64) ([]Comment, error)
+	}
 }
 
 func NewStorage(db *sql.DB) Storage {
 	return Storage{
-		Users: &UserStore{db},
-		Posts: &PostStore{db},
+		Users:    &UserStore{db},
+		Posts:    &PostStore{db},
+		Comments: &CommentStore{db},
 	}
 }

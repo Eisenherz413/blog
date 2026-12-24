@@ -14,7 +14,7 @@ type createPostPayload struct {
 	Body  string `json:"body"`
 }
 
-func validatePayload(p *createPostPayload) error {
+func validatePostPayload(p *createPostPayload) error {
 	if strings.TrimSpace(p.Title) == "" {
 		return errors.New("title is required")
 	}
@@ -38,7 +38,7 @@ func (app *application) createPostsHandler(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if err := validatePayload(&payload); err != nil {
+	if err := validatePostPayload(&payload); err != nil {
 		writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
 	}
@@ -76,6 +76,13 @@ func (app *application) getPostHandler(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+
+	comments, err := app.store.Comments.GetByPostId(r.Context(), id)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	post.Comments = comments
 
 	if err := writeJSON(w, http.StatusOK, post); err != nil {
 		writeJSONError(w, http.StatusInternalServerError, err.Error())
