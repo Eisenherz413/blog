@@ -16,12 +16,13 @@ type Post struct {
 	Body      string `json:"body"`
 	UserId    int64  `json:"user_id"`
 	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
 }
 
 func (ps *PostStore) Create(ctx context.Context, post *Post) error {
 	query := `
 		INSERT INTO posts (title, body, user_id)
-		VALUES ($1, $2, $3) RETURNING id, created_at
+		VALUES ($1, $2, $3) RETURNING id, created_at, updated_at
 	`
 	err := ps.db.QueryRowContext(
 		ctx,
@@ -32,6 +33,7 @@ func (ps *PostStore) Create(ctx context.Context, post *Post) error {
 	).Scan(
 		&post.ID,
 		&post.CreatedAt,
+		&post.UpdatedAt,
 	)
 	if err != nil {
 		return err
@@ -41,7 +43,7 @@ func (ps *PostStore) Create(ctx context.Context, post *Post) error {
 
 func (ps *PostStore) GetById(ctx context.Context, id int64) (*Post, error) {
 	query := `
-		SELECT id, user_id, title, body, created_at FROM posts
+		SELECT id, user_id, title, body, created_at, updated_at FROM posts
 		WHERE id = $1
 	`
 	post := Post{}
@@ -55,6 +57,7 @@ func (ps *PostStore) GetById(ctx context.Context, id int64) (*Post, error) {
 		&post.Title,
 		&post.Body,
 		&post.CreatedAt,
+		&post.UpdatedAt,
 	)
 	if err != nil {
 		switch {
