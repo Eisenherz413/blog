@@ -6,11 +6,12 @@ import (
 )
 
 type Comment struct {
-	ID        int64  `json:"id"`
-	Content   string `json:"content"`
-	PostId    int64  `json:"post_id"`
-	UserId    int64  `json:"user_id"`
-	CreatedAt string `json:"created_at"`
+	ID         int64      `json:"id"`
+	Content    string     `json:"content"`
+	PostId     int64      `json:"post_id"`
+	UserId     int64      `json:"user_id"`
+	CreatedAt  string     `json:"created_at"`
+	UserAuthor UserAuthor `json:"author"`
 }
 
 type CommentStore struct {
@@ -19,9 +20,11 @@ type CommentStore struct {
 
 func (cs *CommentStore) GetByPostId(ctx context.Context, id int64) ([]Comment, error) {
 	query := `
-		SELECT c.id, c.content, c.post_id, c.user_id, created_at FROM comments c
-		WHERE post_id = $1
-		ORDER BY created_at DESC
+		SELECT c.id, c.content, c.post_id, c.user_id, c.created_at, u.id, u.username
+		FROM comments c
+		JOIN users u on u.id = c.user_id
+		WHERE c.post_id = $1
+		ORDER BY c.created_at DESC
 	`
 	comments := []Comment{}
 	rows, err := cs.db.QueryContext(
@@ -41,6 +44,8 @@ func (cs *CommentStore) GetByPostId(ctx context.Context, id int64) ([]Comment, e
 			&comment.PostId,
 			&comment.UserId,
 			&comment.CreatedAt,
+			&comment.UserAuthor.ID,
+			&comment.UserAuthor.Username,
 		)
 		if err != nil {
 			return nil, err
@@ -56,7 +61,7 @@ func (cs *CommentStore) GetByPostId(ctx context.Context, id int64) ([]Comment, e
 func (cs *CommentStore) Create(ctx context.Context, comment *Comment) error {
 	query := `
 		INSERT INTO comments (content, post_id, user_id)
-		VALUES ($1, $2, $3) RETURNING id, created_at, updated_at
+		VALUES ($1, $2, $3) RETURNING id, created_at
 	`
 	err := cs.db.QueryRowContext(
 		ctx,

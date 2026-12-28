@@ -11,13 +11,14 @@ type PostStore struct {
 }
 
 type Post struct {
-	ID        int64     `json:"id"`
-	Title     string    `json:"title"`
-	Body      string    `json:"body"`
-	UserId    int64     `json:"user_id"`
-	CreatedAt string    `json:"created_at"`
-	UpdatedAt string    `json:"updated_at"`
-	Comments  []Comment `json:"comments"`
+	ID         int64      `json:"id"`
+	Title      string     `json:"title"`
+	Body       string     `json:"body"`
+	UserId     int64      `json:"user_id"`
+	CreatedAt  string     `json:"created_at"`
+	UpdatedAt  string     `json:"updated_at"`
+	Comments   []Comment  `json:"comments"`
+	UserAuthor UserAuthor `json:"author"`
 }
 
 func (ps *PostStore) Create(ctx context.Context, post *Post) error {
@@ -44,8 +45,10 @@ func (ps *PostStore) Create(ctx context.Context, post *Post) error {
 
 func (ps *PostStore) GetById(ctx context.Context, id int64) (*Post, error) {
 	query := `
-		SELECT id, user_id, title, body, created_at, updated_at FROM posts
-		WHERE id = $1
+		SELECT p.id, p.user_id, p.title, p.body, p.created_at, p.updated_at, u.username, u.id
+		FROM posts p
+		JOIN users u on u.id = p.user_id
+		WHERE p.id = $1
 	`
 	post := Post{}
 	err := ps.db.QueryRowContext(
@@ -59,13 +62,15 @@ func (ps *PostStore) GetById(ctx context.Context, id int64) (*Post, error) {
 		&post.Body,
 		&post.CreatedAt,
 		&post.UpdatedAt,
+		&post.UserAuthor.ID,
+		&post.UserAuthor.Username,
 	)
 	if err != nil {
 		switch {
 		case errors.Is(err, sql.ErrNoRows):
 			return nil, ErrNotFound
 		default:
-			return &post, err
+			return nil, err
 		}
 	}
 	return &post, nil
