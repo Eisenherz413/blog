@@ -75,3 +75,48 @@ func (ps *PostStore) GetById(ctx context.Context, id int64) (*Post, error) {
 	}
 	return &post, nil
 }
+
+func (ps *PostStore) Delete(ctx context.Context, id int64) error {
+	query := `
+		DELETE FROM posts
+		WHERE id = $1 
+		`
+	res, err := ps.db.ExecContext(
+		ctx,
+		query,
+		id,
+	)
+	if err != nil {
+		return err
+	}
+	num, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if num == 0 {
+		return ErrNotFound
+	}
+
+	return nil
+}
+
+func (ps *PostStore) Update(ctx context.Context, post *Post) error {
+	query := `
+		UPDATE posts SET title = $2, body = $3, updated_at = NOW()
+		WHERE id = $1
+		RETURNING updated_at
+	`
+	err := ps.db.QueryRowContext(
+		ctx,
+		query,
+		post.ID,
+		post.Title,
+		post.Body,
+	).Scan(
+		&post.UpdatedAt,
+	)
+	if err != nil {
+		return err
+	}
+	return nil
+}

@@ -30,10 +30,11 @@ func (app *application) serverMount() *http.ServeMux {
 
 	mux.HandleFunc("GET /v1/users", app.getUsersHandler)
 	mux.HandleFunc("GET /v1/health", app.healthCheckHandler)
-	mux.HandleFunc("POST /users", app.createUserHandler)
-	mux.HandleFunc("GET /v1/posts/{postId}", app.getPostHandler)
-	mux.HandleFunc("POST /users/{id}/posts", app.createPostsHandler)
+	mux.Handle("GET /v1/posts/{postId}", app.postsContextMiddleware(http.HandlerFunc(app.getPostHandler)))
+	mux.HandleFunc("POST v1/users/{id}/posts", app.createPostsHandler)
 	mux.HandleFunc("POST /v1/posts", app.createPostsHandler)
+	mux.HandleFunc("DELETE /v1/posts/{postId}", app.deletePostsHandler)
+	mux.Handle("PATCH /v1/posts/{postId}", app.postsContextMiddleware(http.HandlerFunc(app.updatePostHandler)))
 
 	mux.HandleFunc("GET /", app.defaultRouteHandler)
 

@@ -17,6 +17,8 @@ type Storage struct {
 	Posts interface {
 		Create(ctx context.Context, p *Post) error
 		GetById(ctx context.Context, id int64) (*Post, error)
+		Update(ctx context.Context, post *Post) error
+		Delete(ctx context.Context, id int64) error
 	}
 	Comments interface {
 		Create(ctx context.Context, p *Comment) error
