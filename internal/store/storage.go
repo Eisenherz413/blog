@@ -12,7 +12,8 @@ var (
 
 type Storage struct {
 	Users interface {
-		Create(context.Context) error
+		Create(ctx context.Context, user *User) error
+		GetById(ctx context.Context, id int64) (*User, error)
 	}
 	Posts interface {
 		Create(ctx context.Context, p *Post) error
